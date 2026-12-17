@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+void main()=>runApp(const FixoApp());
+const green=Color(0xFF087F5B);
+void showMsg(BuildContext c,String s)=>ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text(s)));
+class FixoApp extends StatelessWidget{
+ const FixoApp({super.key});
+ @override Widget build(BuildContext c)=>MaterialApp(title:'Fixo',debugShowCheckedModeBanner:false,
+ theme:ThemeData(useMaterial3:true,colorScheme:ColorScheme.fromSeed(seedColor:green),scaffoldBackgroundColor:const Color(0xFFF3F7F5)),
+ home:const Home());
+}
+class Home extends StatefulWidget{const Home({super.key});@override State<Home> createState()=>_HomeState();}
+class _HomeState extends State<Home>{
+ int tab=0;bool worker=false;
+ final cats=[('⚡','Electrician'),('🚰','Plumber'),('❄️','AC Repair'),('🪚','Carpenter'),('🧹','Cleaning'),('🔧','Appliance Repair')];
+ final pros=[('Ali Electric Works','Electrician','4.9','128'),('Usman Plumbing','Plumber','4.8','96'),('CoolCare AC Services','AC Technician','4.9','74')];
+ @override Widget build(BuildContext c){
+ final pages=[tab==0?(worker?workerPage():customerPage()):tab==1?bookingsPage():profilePage()];
+ return Scaffold(appBar:AppBar(title:const Row(children:[CircleAvatar(backgroundColor:green,child:Icon(Icons.handyman,color:Colors.white)),SizedBox(width:9),Text('Fixo',style:TextStyle(fontWeight:FontWeight.w900))]),actions:[TextButton(onPressed:()=>setState(()=>worker=!worker),child:Text(worker?'Customer view':'Worker view'))]),
+ body:pages.first,bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Home'),NavigationDestination(icon:Icon(Icons.calendar_month_outlined),label:'Bookings'),NavigationDestination(icon:Icon(Icons.person_outline),label:'Profile')]));
+ }
+ Widget customerPage()=>ListView(padding:const EdgeInsets.all(18),children:[
+ Container(padding:const EdgeInsets.all(20),decoration:BoxDecoration(color:green,borderRadius:BorderRadius.circular(22)),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('LOCAL SERVICES, MADE SIMPLE',style:TextStyle(color:Colors.white70,fontSize:11)),SizedBox(height:8),Text('What do you need help with today?',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),SizedBox(height:12),Text('📍 Sialkot, Pakistan',style:TextStyle(color:Colors.white))]),
+ ),
+ const SizedBox(height:16),TextField(decoration:InputDecoration(hintText:'Search services or professionals',prefixIcon:const Icon(Icons.search),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(15),borderSide:BorderSide.none))),
+ const SizedBox(height:22),const Text('Browse categories',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
+ const SizedBox(height:12),GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:cats.length,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:3,mainAxisSpacing:10,crossAxisSpacing:10,childAspectRatio:1.15),itemBuilder:(c,i)=>Container(decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(15)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(cats[i].$1,style:const TextStyle(fontSize:27)),const SizedBox(height:5),Text(cats[i].$2,textAlign:TextAlign.center,style:const TextStyle(fontSize:11,fontWeight:FontWeight.bold))]))),
+ const SizedBox(height:22),const Text('Top-rated professionals',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
+ ...pros.map((p)=>Card(color:Colors.white,elevation:0,child:ListTile(leading:CircleAvatar(backgroundColor:const Color(0xFFE3F2EC),child:Text(p.$1[0],style:const TextStyle(color:green,fontWeight:FontWeight.bold))),title:Row(children:[Flexible(child:Text(p.$1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.bold))),const Icon(Icons.verified,color:green,size:16)]),subtitle:Text('${p.$2} • ★ ${p.$3} (${p.$4} jobs)'),trailing:FilledButton(onPressed:()=>booking(p.$1),style:FilledButton.styleFrom(backgroundColor:green),child:const Text('Book'))))),
+ const Text('Preview build: sample data only. Real accounts, bookings and payments will be connected in the next stage.',style:TextStyle(fontSize:12,color:Colors.black54))
+ ]);
+ Widget workerPage()=>ListView(padding:const EdgeInsets.all(18),children:[const Text('Worker dashboard',style:TextStyle(fontSize:23,fontWeight:FontWeight.w900)),const SizedBox(height:14),Wrap(spacing:10,runSpacing:10,children:[stat('New requests','3'),stat('Completed jobs','28'),stat('This month','Rs 24,500'),stat('Your rating','4.9 ★')]),const SizedBox(height:20),const Text('Booking requests',style:TextStyle(fontWeight:FontWeight.bold,fontSize:18)),const Card(child:ListTile(title:Text('Kitchen tap repair'),subtitle:Text('Today • 3:30 PM'),trailing:Icon(Icons.chevron_right))),const Card(child:ListTile(title:Text('Ceiling fan installation'),subtitle:Text('Tomorrow • 11:00 AM'),trailing:Icon(Icons.chevron_right))),const Text('Sample dashboard only; live worker accounts and earnings are not connected yet.',style:TextStyle(color:Colors.black54,fontSize:12))]);
+ Widget stat(String a,String b)=>Container(width:155,padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(15)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w900,color:green)),Text(a,style:const TextStyle(color:Colors.black54))]));
+ Widget bookingsPage()=>const Center(child:Padding(padding:EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(Icons.event_note,size:48,color:green),SizedBox(height:10),Text('No live bookings yet',style:TextStyle(fontWeight:FontWeight.bold,fontSize:18)),Text('Your bookings will appear here.')]))); 
+ Widget profilePage()=>ListView(padding:const EdgeInsets.all(18),children:[const CircleAvatar(radius:38,backgroundColor:Color(0xFFE3F2EC),child:Icon(Icons.person,size:42,color:green)),const SizedBox(height:10),const Center(child:Text('Fixo Guest',style:TextStyle(fontWeight:FontWeight.w900,fontSize:20))),const Center(child:Text('Sialkot, Pakistan')),for(final s in ['Personal information','Saved addresses','Followed professionals','Help & support','Terms and privacy'])Card(color:Colors.white,elevation:0,child:ListTile(title:Text(s),trailing:const Icon(Icons.chevron_right)))]);
+ void booking(String name){final ctl=TextEditingController();showModalBottomSheet(context:context,isScrollControlled:true,backgroundColor:Colors.white,builder:(ctx)=>Padding(padding:EdgeInsets.fromLTRB(18,20,18,MediaQuery.of(ctx).viewInsets.bottom+20),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Book $name',style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),const SizedBox(height:12),TextField(controller:ctl,maxLines:3,decoration:const InputDecoration(hintText:'Describe the work you need',border:OutlineInputBorder())),const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton(onPressed:(){Navigator.pop(ctx);showMsg(context,'Demo request captured. Backend connection is next.');},child:const Text('Continue')))])));}
+}
